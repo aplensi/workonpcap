@@ -20,6 +20,6 @@ int main(int argc, char *argv[])
 
     std::cout << std::endl << "Количество пакетов: " << ownreader.getCountPackages() << std::endl;
     std::cout << "LinkType: " << ownreader.getLinkType() << std::endl;
-    std::cout << "LinkType name: " << ownreader.getLinkTypeName() << std::endl;
+    std::cout << "LinkType name: " << ownreader.getLinkTypeName().c_str() << std::endl;
     
 }

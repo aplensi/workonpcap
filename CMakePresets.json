@@ -12,6 +12,13 @@
                 "CMAKE_CXX_COMPILER": "/usr/bin/g++",
                 "CMAKE_BUILD_TYPE": "Debug"
             }
+        },
+        {
+            "name": "vs2013",
+            "generator": "Visual Studio 12 2013",
+            "cacheVariables": {
+                "CMAKE_WARN_VS12":"OFF"
+            }
         }
     ]
 }

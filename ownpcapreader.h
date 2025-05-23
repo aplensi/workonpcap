@@ -4,6 +4,8 @@
 #include <iostream>
 #include <vector>
 #include <iomanip>
+#include <cstdint> 
+#include <sstream>
 #include <map>
 
 #pragma pack(push, 1)
