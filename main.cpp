@@ -1,8 +1,15 @@
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #include "ownpcapreader.h"
 #include "readAndWrite.h"
 
 int main(int argc, char *argv[])
 {
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+#endif
 
     std::cout << "\033c";
     ownPcapReader ownreader("record.pcap");
