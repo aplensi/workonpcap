@@ -12,7 +12,12 @@ int main(int argc, char *argv[])
 #endif
 
     std::cout << "\033c";
-    ownPcapReader ownreader("record.pcap");
+    ownPcapReader ownreader;
+    if(argc > 1){
+        ownreader = ownPcapReader(argv[1]);
+    }else{
+        ownreader = ownPcapReader("record.pcap");
+    }
     packetIO pIo;
 
     SizedField field(4);

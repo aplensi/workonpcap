@@ -39,9 +39,16 @@ std::map<int, int> ownPcapReader::getMapOfPackages()
 void ownPcapReader::readToBuffer(std::vector<uint8_t>& buffer, const char* file)
 {
     std::ifstream ifs(file, std::ios::binary);
-    if (!ifs) {
-        std::cerr << "Не удалось открыть файл." << std::endl;
-        return;
+    std::string newPath;
+    while(true){
+        if (!ifs) {
+            std::cerr << "Не удалось открыть файл." << std::endl;
+            std::cout << "Введите новый путь: " << std::endl;
+            std::cin >> newPath;
+            ifs.open(newPath, std::ios::binary);
+        }else{
+            break;
+        }
     }
     ifs.seekg(0, std::ios::end);
     std::streamsize fileSize = ifs.tellg();
