@@ -1,6 +1,5 @@
 #include "readAndWrite.h"
 
-
 SizedField::SizedField(size_t size) : m_size(size){}
 
 std::vector<uint8_t> SizedField::read()
@@ -13,7 +12,7 @@ void packetIO::processRead(const std::string &filename, Field &reader)
 {
     ownPcapReader fReader;
     fReader.readToBuffer(m_buffer, filename.c_str());
-    readFromBuffer(m_buffer, reader);
+    //readFromBuffer(m_buffer, reader);
 }
 
 std::string ConvertToHex::convert(const int & numb){

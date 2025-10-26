@@ -1,9 +1,5 @@
 #include "ownpcapreader.h"
 
-ownPcapReader::ownPcapReader()
-{
-}
-
 ownPcapReader::ownPcapReader(const char *file) : m_file(file)
 {
     readToBuffer(m_buffer, m_file);

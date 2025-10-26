@@ -10,14 +10,12 @@ int main(int argc, char *argv[])
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
 #endif
-
     std::cout << "\033c";
-    ownPcapReader ownreader;
+    std::string path = "record.pcap";
     if(argc > 1){
-        ownreader = ownPcapReader(argv[1]);
-    }else{
-        ownreader = ownPcapReader("record.pcap");
+        path = argv[1];
     }
+    ownPcapReader ownreader(path.c_str());
     packetIO pIo;
 
     SizedField field(4);
@@ -28,4 +26,5 @@ int main(int argc, char *argv[])
     std::cout << std::endl << "Количество пакетов: " << ownreader.getCountPackages() << std::endl;
     std::cout << "LinkType: " << ownreader.getLinkType() << std::endl;
     std::cout << "LinkType name: " << ownreader.getLinkTypeName().c_str() << std::endl;
+    return 0;
 }

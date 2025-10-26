@@ -36,8 +36,8 @@ enum FileType
 class ownPcapReader
 {
 public:
-    ownPcapReader();
-    ownPcapReader(const char* file);
+    ownPcapReader() = default;
+    explicit ownPcapReader(const char* file);
     int getLinkType();
     int getCountPackages();
     std::map<int, int> getMapOfPackages();
@@ -50,7 +50,6 @@ private:
     std::vector<uint8_t> m_buffer;
     std::vector<Packet> m_packages;
     std::map<int, int> m_sizes;
-    void countPackets();
     void createListOfSizes();
     void createListOfPackages();
     std::string getLinkTypeName(uint32_t linktype) const;
