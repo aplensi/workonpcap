@@ -2,9 +2,6 @@
 #define READANDWRITE_H
 
 #include "ownpcapreader.h"
-#include <iostream>
-#include <fstream>
-#include <vector>
 
 class Field {
 public:
@@ -29,6 +26,19 @@ public:
     std::vector<uint8_t> read() override;
 private:
     size_t m_size;
+};
+
+class Converter{
+public:
+    virtual ~Converter() = default;
+    virtual std::string convert(const int & numb) = 0;
+};
+
+class ConvertToHex : Converter{
+public:
+    std::string convert(const int & numb) override;
+private:
+    std::stringstream hexStr;
 };
 
 class packetIO {

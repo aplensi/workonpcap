@@ -16,11 +16,23 @@ void packetIO::processRead(const std::string &filename, Field &reader)
     readFromBuffer(m_buffer, reader);
 }
 
+std::string ConvertToHex::convert(const int & numb){
+    hexStr.str("");
+    hexStr << std::hex << std::setw(2) << std::setfill('0') << numb;
+    return hexStr.str();
+}
+
 void packetIO::readFromBuffer(const std::vector<uint8_t>& buffer, Field& reader)
 {
     size_t offset = 0;
     uint64_t length = 0;
-
+    int countOfSavedPackages = 0;
+    std::string stringOfPayload;
+    ConvertToHex hexConverter;
+    std::vector<uint8_t> payload;
+    #if _WIN32
+    DWORD written;
+    #endif
     while (offset < buffer.size())
     {
 
@@ -40,15 +52,24 @@ void packetIO::readFromBuffer(const std::vector<uint8_t>& buffer, Field& reader)
             break;
         }
 
-        std::vector<uint8_t> payload(buffer.begin() + offset, buffer.begin() + offset + length);
-        offset += length;
+        payload.assign(buffer.begin() + static_cast<int>(offset), buffer.begin() + offset + static_cast<size_t>(length));
+        offset += static_cast<size_t>(length);
 
-        std::cout << "Размер пакета: " << length << std::endl;
-        for (uint8_t byte : payload) {
-            std::cout << std::hex << static_cast<int>(byte) << " ";
+        stringOfPayload += "Размер пакета: " + std::to_string(length) + "\n";
+        for (const uint8_t & byte : payload) {
+            stringOfPayload += hexConverter.convert(static_cast<int>(byte)) + " ";
         }
-        std::cout << std::dec << std::endl << std::endl;
-
+        stringOfPayload += "\n\n";
+        ++countOfSavedPackages;
+        if(countOfSavedPackages >= 1000 || countOfSavedPackages == buffer.size()){
+            #if _WIN32
+            WriteConsoleA(GetStdHandle(STD_OUTPUT_HANDLE), stringOfPayload.c_str(), stringOfPayload.size(), &written, nullptr);
+            #else
+            std::cout << stringOfPayload;
+            #endif
+            countOfSavedPackages = 0;
+            stringOfPayload = "";
+        }
         length = 0;
     }
 }

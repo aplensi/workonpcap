@@ -1,12 +1,7 @@
 #ifndef OWNPCAPREADER_H
 #define OWNPCAPREADER_H
-#include <fstream>
-#include <iostream>
-#include <vector>
-#include <iomanip>
-#include <cstdint> 
-#include <sstream>
-#include <map>
+
+#include "includes.h"
 
 #pragma pack(push, 1)
 struct PcapGlobalHeader {
@@ -61,4 +56,4 @@ private:
     std::string getLinkTypeName(uint32_t linktype) const;
 };
 
-#endif // OWNPCAPREADER_H
+#endif

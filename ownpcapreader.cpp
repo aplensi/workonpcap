@@ -62,7 +62,7 @@ void ownPcapReader::readToBuffer(std::vector<uint8_t>& buffer, const char* file)
 
 void ownPcapReader::createListOfSizes()
 {
-    for(auto package : m_packages){
+    for(const auto & package : m_packages){
         if(m_sizes.count(package.m_size) == 0){
             m_sizes[package.m_size] = 1;
         } else{
@@ -85,7 +85,7 @@ void ownPcapReader::createListOfPackages()
         header = reinterpret_cast<PcapPacketHeader*>(m_buffer.data() + offset);
         offset += sizeof(PcapPacketHeader);
         if (offset + header->m_incl_len > m_buffer.size()) {
-            std::cout << "Ошибка: данные пакета выходят за пределы файла!" << std::endl;
+            std::cerr << "Ошибка: данные пакета выходят за пределы файла!" << std::endl;
             break;
         }
         offset += header->m_incl_len;
@@ -99,7 +99,7 @@ void ownPcapReader::createListOfPackages()
         header = reinterpret_cast<PcapPacketHeader*>(m_buffer.data() + offset);
         offset += sizeof(PcapPacketHeader);
         if (offset + header->m_incl_len > m_buffer.size()) {
-            std::cout << "Ошибка: данные пакета выходят за пределы файла!" << std::endl;
+            std::cerr << "Ошибка: данные пакета выходят за пределы файла!" << std::endl;
             break;
         }
         packet.m_size = header->m_incl_len;

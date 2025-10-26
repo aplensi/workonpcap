@@ -1,9 +1,9 @@
-#ifdef _WIN32
-#include <windows.h>
-#endif
-
+#include "includes.h"
 #include "ownpcapreader.h"
 #include "readAndWrite.h"
+
+using std::cout;
+using std::cin;
 
 int main(int argc, char *argv[])
 {
@@ -25,13 +25,7 @@ int main(int argc, char *argv[])
     pIo.processWrite(ownreader.getBuffer(), field);
     pIo.processRead("file.sig4", field1);
 
-    // std::map<int, int> sizes = ownreader.getMapOfPackages();
-    // for(auto [size, count] : sizes){
-    //     std::cout << size << " => " << count << std::endl;
-    // }
-
     std::cout << std::endl << "Количество пакетов: " << ownreader.getCountPackages() << std::endl;
     std::cout << "LinkType: " << ownreader.getLinkType() << std::endl;
     std::cout << "LinkType name: " << ownreader.getLinkTypeName().c_str() << std::endl;
-    
 }
