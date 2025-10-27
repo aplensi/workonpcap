@@ -3,6 +3,8 @@
 
 #include "includes.h"
 
+namespace ownPcap{
+
 #pragma pack(push, 1)
 struct PcapGlobalHeader {
     uint32_t m_magic_number;
@@ -20,7 +22,7 @@ struct PcapPacketHeader {
     uint32_t m_orig_len;
 };
 struct Packet {
-    uint32_t m_size;
+    size_t m_size;
     const uint8_t* m_data;
 };
 #pragma pack(pop)
@@ -33,26 +35,76 @@ enum FileType
     EightBytes
 };
 
-class ownPcapReader
-{
-public:
-    ownPcapReader() = default;
-    explicit ownPcapReader(const char* file);
-    int getLinkType();
-    int getCountPackages();
-    std::map<int, int> getMapOfPackages();
-    std::string getLinkTypeName();
-    std::vector<uint8_t> getBuffer();
-    void readToBuffer(std::vector<uint8_t>& buffer, const char* file);
-private:
+struct Pcap{
     PcapGlobalHeader* m_globalHeader;
-    const char* m_file;
     std::vector<uint8_t> m_buffer;
-    std::vector<Packet> m_packages;
-    std::map<int, int> m_sizes;
-    void createListOfSizes();
-    void createListOfPackages();
-    std::string getLinkTypeName(uint32_t linktype) const;
 };
+
+struct PayloadOfPcap{
+    std::vector<ownPcap::Packet> m_vecOfPackages;
+    std::unordered_map<std::string, size_t> m_mapSizeOfPacketsAndCount;
+    std::unordered_map<std::string, size_t> m_mapIPandCount;
+    std::unordered_map<std::string, size_t> m_mapIPv6andCount;
+    std::unordered_map<std::string, size_t> m_mapMACandCount;
+};
+
+class SetPcapData{
+    Pcap& m_pcap;
+public: 
+    explicit SetPcapData(Pcap& pcap) : m_pcap(pcap){};
+
+    void readToBuffer(const char* file);
+};
+
+class GetPcapData{
+    const Pcap& m_pcap;
+public:
+    explicit GetPcapData(const Pcap& pcap) : m_pcap(pcap){};
+
+    int getLinkType() const;
+    std::string getLinkTypeName() const;
+    const std::vector<uint8_t>& getBuffer() const;
+};
+
+class ParsPcapForPackets{
+    const Pcap& m_pcap;
+    PayloadOfPcap& m_payloadOfPcap;
+public:
+    ParsPcapForPackets(const Pcap& pcap, PayloadOfPcap& payloadOfPcap) : m_pcap(pcap), m_payloadOfPcap(payloadOfPcap){};
+
+    std::vector<ownPcap::Packet>& pars() const;
+};
+
+class ParsPackets{
+public:
+    virtual ~ParsPackets() = default;
+    virtual void pars() = 0;
+};
+
+class ParsIPInPackets : ParsPackets{
+    PayloadOfPcap& m_payloadOfPcap;
+    std::string parsOnePacket(const uint8_t* m_data);
+public:
+    explicit ParsIPInPackets(PayloadOfPcap& payloadOfPcap) : m_payloadOfPcap(payloadOfPcap){};
+    void pars() override;
+};
+
+class ParsIPv6InPackets : ParsPackets{
+    PayloadOfPcap& m_payloadOfPcap;
+    std::string parsOnePacket(const uint8_t* m_data);
+public:
+    explicit ParsIPv6InPackets(PayloadOfPcap& payloadOfPcap) : m_payloadOfPcap(payloadOfPcap){};
+    void pars() override;
+};
+
+class ParsMACInPackets : ParsPackets{
+    PayloadOfPcap& m_payloadOfPcap;
+    std::string parsOnePacket(const uint8_t* m_data);
+public:
+    explicit ParsMACInPackets(PayloadOfPcap& payloadOfPcap) : m_payloadOfPcap(payloadOfPcap){};
+    void pars() override;
+};
+
+}
 
 #endif
