@@ -52,9 +52,9 @@ struct Packet {
 struct PayloadOfPcap{
     std::vector<Packet> m_vecOfPackages;
     std::map<size_t, size_t> m_mapSizeOfPacketsAndCount;
-    std::unordered_map<std::string, size_t> m_mapIPandCount;
-    std::unordered_map<std::string, size_t> m_mapIPv6andCount;
-    std::unordered_map<std::string, size_t> m_mapMACandCount;
+    std::map<std::array<uint8_t, 12>, size_t> m_mapMACPairAndCount;
+    size_t m_ipPacketsCount;
+    size_t m_ipV6PacketsCount;
 };
 
 class SetPcapData{
@@ -82,13 +82,17 @@ public:
 
     int getCountOfPackets() const;
     const std::map<size_t, size_t> getMapSizeOfPacketsAndCount() const;
+    const std::map<std::array<uint8_t, 12>, size_t> getMapMACPairAndCount() const;
 };
 
 class SetPayloadData{
     PayloadOfPcap& m_payloadOfPcap;
+
+    void setMacPair(const Packet& packet, std::array<uint8_t, 12>& pair) const;
 public:
     explicit SetPayloadData(PayloadOfPcap& payloadOfPcap) : m_payloadOfPcap(payloadOfPcap){};
 
+    void setMapMACPairAndCount() const;
     void setMapSizeOfPacketsAndCount() const;
 };
 

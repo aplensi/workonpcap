@@ -12,12 +12,12 @@ bool ownPcap::ParsPcapForPackets::setPacket(Packet& packet, size_t& offset){
         std::cerr << "Ошибка: данные пакета выходят за пределы файла!" << std::endl;
         return 0;
     }
-    packet.m_MACs = dataPtr + offset;
-    packet.m_MACt = dataPtr + offset + 6;
+    packet.m_MACt = dataPtr + offset;
+    packet.m_MACs = dataPtr + offset + 6;
     packet.m_eth_type = dataPtr + offset + 12;
     packet.m_size = header->m_incl_len;
-    offset += header->m_incl_len;
     packet.m_data = dataPtr + offset;
+    offset += header->m_incl_len;
     return 1;
 }
 
@@ -31,13 +31,6 @@ void ownPcap::ParsPcapForPackets::pars(){
         if (!setPacket(packet, offset)) {
             std::cerr << "Ошибка: данные пакета выходят за пределы файла!" << std::endl;
             break;
-        }
-        if(packet.m_eth_type[1] == 0){
-            std::cout << "==> " << hex.convert(packet.m_eth_type[0]) << hex.convert(packet.m_eth_type[1]) << std::endl;
-            for(int i = 0; i < 6; ++i){
-                std::cout << hex.convert(packet.m_MACs[i]) << " ";
-            }
-            std::cout << std::endl;
         }
         m_payloadOfPcap.m_vecOfPackages.emplace_back(packet);
     }
@@ -80,6 +73,28 @@ int ownPcap::GetPayloadData::getCountOfPackets() const{
 
 const std::map<size_t, size_t> ownPcap::GetPayloadData::getMapSizeOfPacketsAndCount() const{
     return m_payloadOfPcap.m_mapSizeOfPacketsAndCount;
+}
+
+const std::map<std::array<uint8_t, 12>, size_t> ownPcap::GetPayloadData::getMapMACPairAndCount() const{
+    return m_payloadOfPcap.m_mapMACPairAndCount;
+}
+
+void ownPcap::SetPayloadData::setMacPair(const Packet& packet, std::array<uint8_t, 12>& pair) const{
+    for(int i = 0; i < 12; ++i){
+        pair[i] = packet.m_MACt[i];
+    }
+}
+
+void ownPcap::SetPayloadData::setMapMACPairAndCount() const{
+    std::array<uint8_t, 12> pair = {};
+    for(const auto& packet : m_payloadOfPcap.m_vecOfPackages){
+        setMacPair(packet, pair);
+        if(m_payloadOfPcap.m_mapMACPairAndCount[pair] == 0){
+            m_payloadOfPcap.m_mapMACPairAndCount[pair] = 1;
+        }else{
+            ++m_payloadOfPcap.m_mapMACPairAndCount[pair];
+        }
+    }
 }
 
 void ownPcap::SetPayloadData::setMapSizeOfPacketsAndCount() const{
