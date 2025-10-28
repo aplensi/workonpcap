@@ -29,6 +29,8 @@ int main(int argc, char *argv[])
     parsPcapForPackets.pars();
     setPayloadData.setMapSizeOfPacketsAndCount();
     setPayloadData.setMapMACPairAndCount();
+    setPayloadData.setCountOfIpAndIpV6Packets();
+    setPayloadData.setMapSizeOfIPPacketsAndCount();
 
 
     // packetIO pIo;
@@ -37,11 +39,36 @@ int main(int argc, char *argv[])
     // TypedField<uint32_t> field1;
     // pIo.processWrite(ownreader.getBuffer(), field);
     // pIo.processRead("file.sig4", field1);
-    for(auto & i : getPayloadData.getMapSizeOfPacketsAndCount()){
-        cout << i.first << "\t| " << i.second << std::endl;
+
+    auto packetMap = getPayloadData.getMapSizeOfPacketsAndCount();
+    auto mapMACPair = getPayloadData.getMapMACPairAndCount();
+    auto mapIp = getPayloadData.getMapSizeOfIPPacketsAndCount();
+    std::vector<const std::pair<const size_t, size_t>*> packetVec;
+
+    packetVec.reserve(packetMap.size());
+    for (const auto& i : packetMap){
+        packetVec.push_back(&i);
     }
-    cout << std::endl;
-    for(auto & i : getPayloadData.getMapMACPairAndCount()){
+    std::sort(packetVec.begin(), packetVec.end(),
+    [](const std::pair<const size_t, size_t>* a, const std::pair<const size_t, size_t>* b) {
+        return a->second > b->second;
+    });
+
+    cout << "Карта размеров всех пакетов: " << std::endl;
+    cout << "Размер:\t Количество:\tРазмер:\t\tКоличество:" << std::endl;
+    auto itr = packetMap.begin();
+    for (const auto& i : packetVec) {
+        std::cout << i->first << "\t " << i->second << "\t\t" << itr->first << "\t\t" << itr->second << std::endl;
+        ++itr;
+    }
+
+    cout << std::endl << "Карта размеров ip пакетов: " << std::endl;
+    for (const auto& i : mapIp) {
+        std::cout << i.first << "\t| " << i.second << std::endl;
+    }
+
+    cout << std::endl << "Карта MAC адресов: " << std::endl;
+    for(auto & i : mapMACPair){
         for(int j = 0; j < 12; ++j){
             cout << hex.convert(i.first[j]);
             if(j == 5 || j == 11){
@@ -52,7 +79,10 @@ int main(int argc, char *argv[])
         }
         cout << "\t" << i.second << std::endl;
     }
-    cout << std::endl << "Количество пакетов: " << getPayloadData.getCountOfPackets() << std::endl;
+    cout << std::endl;
+    cout << "Количество пакетов ip: " << getPayloadData.getCountOfIPPackets() << "\tКоличество ipv6 пакетов: " << getPayloadData.getCountOfIPv6Packets() 
+        << "\tКоличество остальных пакетов: " << getPayloadData.getCountOfAnotherProtoPackets() << std::endl;
+    cout << "Всего пакетов: " << getPayloadData.getCountOfPackets() << std::endl;
     cout << "LinkType: " << getPcapData.getLinkType() << std::endl;
     cout << "LinkType name: " << getPcapData.getLinkTypeName() << std::endl;
     return 0;

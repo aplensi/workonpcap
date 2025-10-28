@@ -71,17 +71,55 @@ int ownPcap::GetPayloadData::getCountOfPackets() const{
     return m_payloadOfPcap.m_vecOfPackages.size();
 }
 
-const std::map<size_t, size_t> ownPcap::GetPayloadData::getMapSizeOfPacketsAndCount() const{
+const std::map<size_t, size_t>& ownPcap::GetPayloadData::getMapSizeOfPacketsAndCount() const{
     return m_payloadOfPcap.m_mapSizeOfPacketsAndCount;
 }
 
-const std::map<std::array<uint8_t, 12>, size_t> ownPcap::GetPayloadData::getMapMACPairAndCount() const{
+const std::map<size_t, size_t>& ownPcap::GetPayloadData::getMapSizeOfIPPacketsAndCount() const{
+    return m_payloadOfPcap.m_mapSizeOfIPPacketsAndCount;
+}
+
+const std::map<std::array<uint8_t, 12>, size_t>& ownPcap::GetPayloadData::getMapMACPairAndCount() const{
     return m_payloadOfPcap.m_mapMACPairAndCount;
+}
+
+int ownPcap::GetPayloadData::getCountOfIPPackets() const{
+    return m_payloadOfPcap.m_ipPacketsCount;
+}
+
+int ownPcap::GetPayloadData::getCountOfIPv6Packets() const{
+    return m_payloadOfPcap.m_ipV6PacketsCount;
+}
+
+int ownPcap::GetPayloadData::getCountOfAnotherProtoPackets() const{
+    return m_payloadOfPcap.m_anotherProtoPacketsCount;
 }
 
 void ownPcap::SetPayloadData::setMacPair(const Packet& packet, std::array<uint8_t, 12>& pair) const{
     for(int i = 0; i < 12; ++i){
         pair[i] = packet.m_MACt[i];
+    }
+}
+
+void ownPcap::SetPayloadData::setMapSizeOfPacketsAndCount() const{
+    for(auto & packet : m_payloadOfPcap.m_vecOfPackages){
+        if(m_payloadOfPcap.m_mapSizeOfPacketsAndCount[packet.m_size] == 0){
+            m_payloadOfPcap.m_mapSizeOfPacketsAndCount[packet.m_size] = 1;
+        }else{
+            ++m_payloadOfPcap.m_mapSizeOfPacketsAndCount[packet.m_size];
+        }
+    }
+}
+
+void ownPcap::SetPayloadData::setMapSizeOfIPPacketsAndCount() const{
+    for(auto & packet : m_payloadOfPcap.m_vecOfPackages){
+        if(packet.m_eth_type[0] == 8 && packet.m_eth_type[1] == 0){
+            if(m_payloadOfPcap.m_mapSizeOfIPPacketsAndCount[packet.m_size] == 0){
+                m_payloadOfPcap.m_mapSizeOfIPPacketsAndCount[packet.m_size] = 1;
+            }else{
+                ++m_payloadOfPcap.m_mapSizeOfIPPacketsAndCount[packet.m_size];
+            }
+        }
     }
 }
 
@@ -97,12 +135,14 @@ void ownPcap::SetPayloadData::setMapMACPairAndCount() const{
     }
 }
 
-void ownPcap::SetPayloadData::setMapSizeOfPacketsAndCount() const{
-    for(auto & packet : m_payloadOfPcap.m_vecOfPackages){
-        if(m_payloadOfPcap.m_mapSizeOfPacketsAndCount[packet.m_size] == 0){
-            m_payloadOfPcap.m_mapSizeOfPacketsAndCount[packet.m_size] = 1;
+void ownPcap::SetPayloadData::setCountOfIpAndIpV6Packets() const{
+    for(const auto& packet : m_payloadOfPcap.m_vecOfPackages){
+        if(packet.m_eth_type[0] == 8 && packet.m_eth_type[1] == 0){
+            ++m_payloadOfPcap.m_ipPacketsCount;
+        }else if(packet.m_eth_type[0] == 134 && packet.m_eth_type[1] == 221){
+            ++m_payloadOfPcap.m_ipV6PacketsCount;
         }else{
-            ++m_payloadOfPcap.m_mapSizeOfPacketsAndCount[packet.m_size];
+            ++m_payloadOfPcap.m_anotherProtoPacketsCount;
         }
     }
 }
