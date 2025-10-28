@@ -36,34 +36,39 @@ void ownPcap::ParsPcapForPackets::pars(){
     }
 }
 
-void ownPcap::SetPcapData::readToBuffer(const char* file){
-    std::ifstream ifs(file, std::ios::binary);
-    std::string newPath;
-    while(true){
-        if (!ifs) {
-            std::cerr << "Не удалось открыть файл." << std::endl;
-            std::cout << "Введите новый путь: " << std::endl;
-            std::cin >> newPath;
-            ifs.open(newPath, std::ios::binary);
-        }else{
-            break;
+void ownPcap::GetPayloadData::printPacketData() const{
+    int countOfSavedPackages = 0;
+    std::string stringOfPayload;
+    std::vector<uint8_t> payload;
+    ownConverter::ConvertToHex hex;
+
+    #if _WIN32
+    DWORD written;
+    #endif
+
+    for(const auto &packet : m_payloadOfPcap.m_vecOfPackages){
+
+        stringOfPayload += "Размер пакета: " + std::to_string(packet.m_size) + "\n";
+        for (int i = 0; i < static_cast<int>(packet.m_size); ++i) {
+            stringOfPayload += hex.convert(static_cast<int>(*(packet.m_data + i))) + " ";
+        }
+        stringOfPayload += "\n\n";
+        ++countOfSavedPackages;
+        if(countOfSavedPackages >= 1000 || countOfSavedPackages == m_payloadOfPcap.m_vecOfPackages.size()){
+
+            #if _WIN32
+            WriteConsoleA(GetStdHandle(STD_OUTPUT_HANDLE), stringOfPayload.c_str(), stringOfPayload.size(), &written, nullptr);
+            #else
+            std::cout << stringOfPayload;
+            #endif
+
+            countOfSavedPackages = 0;
+            stringOfPayload = "";
         }
     }
-    ifs.seekg(0, std::ios::end);
-    std::streamsize fileSize = ifs.tellg();
-    ifs.seekg(0, std::ios::beg);
-    m_pcap.m_buffer.resize(static_cast<unsigned int>(fileSize));
-    if (!ifs.read(reinterpret_cast<char*>(m_pcap.m_buffer.data()), fileSize)) {
-        throw std::runtime_error("Ошибка чтения файла: " + std::string(file));
-    }
-    ifs.close();
 }
 
-const std::vector<uint8_t>& ownPcap::GetPcapData::getBuffer() const{
-    return m_pcap.m_buffer;
-}
-
-int ownPcap::GetPcapData::getLinkType() const{
+int ownPcap::GetHeaderPcapData::getLinkType() const{
     return m_pcap.m_globalHeader->m_network;
 }
 
@@ -153,7 +158,7 @@ std::string ownConverter::ConvertToHex::convert(const int & numb){
     return hexStr.str();
 }
 
-std::string ownPcap::GetPcapData::getLinkTypeName() const
+std::string ownPcap::GetHeaderPcapData::getLinkTypeName() const
 {
     switch (m_pcap.m_globalHeader->m_network) {
         case 0: return "LINKTYPE_NULL";

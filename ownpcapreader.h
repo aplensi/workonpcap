@@ -59,22 +59,13 @@ struct PayloadOfPcap{
     size_t m_anotherProtoPacketsCount = 0;
 };
 
-class SetPcapData{
-    Pcap& m_pcap;
-public: 
-    explicit SetPcapData(Pcap& pcap) : m_pcap(pcap){};
-
-    void readToBuffer(const char* file);
-};
-
-class GetPcapData{
+class GetHeaderPcapData{
     const Pcap& m_pcap;
 public:
-    explicit GetPcapData(const Pcap& pcap) : m_pcap(pcap){};
+    explicit GetHeaderPcapData(const Pcap& pcap) : m_pcap(pcap){};
 
     int getLinkType() const;
     std::string getLinkTypeName() const;
-    const std::vector<uint8_t>& getBuffer() const;
 };
 
 class GetPayloadData{
@@ -82,6 +73,7 @@ class GetPayloadData{
 public:
     explicit GetPayloadData(const PayloadOfPcap& payloadOfPcap) : m_payloadOfPcap(payloadOfPcap){};
 
+    void printPacketData() const;
     int getCountOfPackets() const;
     int getCountOfIPPackets() const;
     int getCountOfIPv6Packets() const;
