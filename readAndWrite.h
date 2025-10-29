@@ -50,7 +50,6 @@ struct PacketIO{
 class WritePackets : PacketIO{
     ownPcap::PayloadOfPcap& m_payload;
     WriteConfig& m_config;
-    std::vector(uint8_t* data, size_t sizeOfField) setField const;
 public:
     WritePackets(ownPcap::PayloadOfPcap& payload, WriteConfig& config) : m_payload(payload), m_config(config) {};
 

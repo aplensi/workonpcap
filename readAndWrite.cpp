@@ -18,7 +18,6 @@ void ownPcapIo::WritePackets::process(){
     std::vector<uint8_t> buffer;
     std::vector<uint8_t> size;
     std::ofstream ofs((std::to_string(m_config.m_field->read().size()) + "byte.bin"), std::ios::binary | std::ios::trunc);
-    std::cout << "===> " << m_payload.m_vecOfPackages.size() << std::endl;
     for(auto & packet : m_payload.m_vecOfPackages){
         if(m_config.m_condition != NULL && !m_config.m_condition(packet.m_data)){
             continue;
