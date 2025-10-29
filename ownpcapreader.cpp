@@ -142,9 +142,9 @@ void ownPcap::SetPayloadData::setMapMACPairAndCount() const{
 
 void ownPcap::SetPayloadData::setCountOfIpAndIpV6Packets() const{
     for(const auto& packet : m_payloadOfPcap.m_vecOfPackages){
-        if(packet.m_eth_type[0] == 8 && packet.m_eth_type[1] == 0){
+        if(packet.m_eth_type[0] == 0x08 && packet.m_eth_type[1] == 0x00){
             ++m_payloadOfPcap.m_ipPacketsCount;
-        }else if(packet.m_eth_type[0] == 134 && packet.m_eth_type[1] == 221){
+        }else if(packet.m_eth_type[0] == 0x86 && packet.m_eth_type[1] == 0xdd){
             ++m_payloadOfPcap.m_ipV6PacketsCount;
         }else{
             ++m_payloadOfPcap.m_anotherProtoPacketsCount;

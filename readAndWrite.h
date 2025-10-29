@@ -3,8 +3,9 @@
 
 #include "ownpcapreader.h"
 
-class Field {
-public:
+namespace ownPcapIo{
+
+struct Field {
     virtual std::vector<uint8_t> read() = 0;
     virtual ~Field() = default;
 };
@@ -21,37 +22,50 @@ public:
 };
 
 class SizedField : public Field {
-public:
-    SizedField(size_t size);
-    std::vector<uint8_t> read() override;
-private:
     size_t m_size;
+public:
+    explicit SizedField(size_t size) : m_size(size){};
+    std::vector<uint8_t> read() override;
 };
 
-class Converter{
-public:
-    virtual ~Converter() = default;
-    virtual std::string convert(const int & numb) = 0;
+struct WriteConfig{
+    std::shared_ptr<Field> m_field;
+    std::function<bool(const uint8_t*)> m_condition;
 };
 
-class ConvertToHex : Converter{
+class WriteConfigSetter{
+    WriteConfig& m_config;
 public:
-    std::string convert(const int & numb) override;
-private:
-    std::stringstream hexStr;
+    explicit WriteConfigSetter(WriteConfig& config) : m_config(config) {};
+
+    void setField(const std::shared_ptr<Field>& ptr);
+    void setCondition(std::function<bool(const uint8_t*)> cond);
 };
 
-class packetIO {
-public:
-    void processRead(const std::string& filename, Field& reader);
-    void processWrite(std::vector<uint8_t> buffer, Field& reader);
-private:
-    std::ofstream m_ofs;
-    std::vector<uint8_t> m_buffer;
-    uint64_t m_length = 0;
-    void readFromBuffer(const std::vector<uint8_t>& buffer, Field& reader);
-    void convertPcapBuffer(std::vector<uint8_t>& buffer, Field& reader);
-    void writeToFile(const std::vector<uint8_t>& buffer, Field& reader);
+struct PacketIO{
+    virtual void process() = 0;
+    virtual ~PacketIO() = default;
 };
+
+class WritePackets : PacketIO{
+    ownPcap::PayloadOfPcap& m_payload;
+    WriteConfig& m_config;
+    std::vector(uint8_t* data, size_t sizeOfField) setField const;
+public:
+    WritePackets(ownPcap::PayloadOfPcap& payload, WriteConfig& config) : m_payload(payload), m_config(config) {};
+
+    void process() override;
+};
+
+class ReadPcap : PacketIO{
+    ownPcap::Pcap& m_pcap;
+    const char* m_path;
+public:
+    ReadPcap(ownPcap::Pcap& pcap, const char* path) : m_pcap(pcap), m_path(path) {};
+
+    void process() override;
+};
+
+}
 
 #endif
