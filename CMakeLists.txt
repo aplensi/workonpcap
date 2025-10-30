@@ -7,8 +7,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(pcapReader
   main.cpp
-  ownpcapreader.cpp
-  ownpcapreader.h
-  readAndWrite.cpp
-  readAndWrite.h
+  src/ownpcapreader.cpp
+  include/ownpcapreader.h
+  src/readAndWrite.cpp
+  include/readAndWrite.h
+  src/test.cpp
 )
