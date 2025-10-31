@@ -1,7 +1,12 @@
 #include "../include/ownpcapreader.h"
 
-void ownPcap::ParsPcapForPackets::setHeader(){
+bool ownPcap::ParsPcapForPackets::setHeader(){
+    if(sizeof(PcapGlobalHeader) > m_pcap.m_buffer.size()){
+        std::cerr << "Ошибка: длина заголовка выходят за пределы файла!";
+        return 0;
+    }
     m_pcap.m_globalHeader = reinterpret_cast<PcapGlobalHeader*>(m_pcap.m_buffer.data());
+    return 1;
 }
 
 bool ownPcap::ParsPcapForPackets::setPacket(Packet& packet, size_t& offset){
@@ -21,8 +26,10 @@ bool ownPcap::ParsPcapForPackets::setPacket(Packet& packet, size_t& offset){
     return 1;
 }
 
-void ownPcap::ParsPcapForPackets::pars(){
-    setHeader();
+bool ownPcap::ParsPcapForPackets::pars(){
+    if(!setHeader()){
+        return 0;
+    }
     Packet packet;
     size_t offset = sizeof(PcapGlobalHeader);
     ownConverter::ConvertToHex hex;
@@ -30,10 +37,11 @@ void ownPcap::ParsPcapForPackets::pars(){
     {
         if (!setPacket(packet, offset)) {
             std::cerr << "Ошибка: данные пакета выходят за пределы файла!" << std::endl;
-            break;
+            return 0;
         }
         m_payloadOfPcap.m_vecOfPackages.emplace_back(packet);
     }
+    return 0;
 }
 
 void ownPcap::GetPayloadData::printPacketData() const{

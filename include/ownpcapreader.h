@@ -100,12 +100,12 @@ class ParsPcapForPackets{
     Pcap& m_pcap;
     PayloadOfPcap& m_payloadOfPcap;
 
-    void setHeader();
+    bool setHeader();
     bool setPacket(Packet& packet, size_t& offset);
 public:
     ParsPcapForPackets(Pcap& pcap, PayloadOfPcap& payloadOfPcap) : m_pcap(pcap), m_payloadOfPcap(payloadOfPcap){};
 
-    void pars();
+    bool pars();
 };
 
 }

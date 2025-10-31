@@ -11,5 +11,15 @@ add_executable(pcapReader
   include/ownpcapreader.h
   src/readAndWrite.cpp
   include/readAndWrite.h
-  src/test.cpp
 )
+
+add_executable(tests 
+src/tests.cpp
+src/ownpcapreader.cpp
+include/ownpcapreader.h
+src/readAndWrite.cpp
+include/readAndWrite.h
+)
+
+enable_testing()
+add_test(NAME UnitTests COMMAND tests)

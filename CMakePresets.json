@@ -5,6 +5,7 @@
             "name": "GCC 12.2.0 x86_64-linux-gnu",
             "displayName": "GCC 12.2.0 x86_64-linux-gnu",
             "description": "Using compilers: C = /usr/bin/gcc, CXX = /usr/bin/g++",
+            "generator": "Ninja",
             "binaryDir": "${sourceDir}/out/build/${presetName}",
             "cacheVariables": {
                 "CMAKE_INSTALL_PREFIX": "${sourceDir}/out/install/${presetName}",
@@ -15,10 +16,23 @@
         },
         {
             "name": "vs2013",
+            "displayName": "Visual Studio 12 2013",
+            "description": "Build using Visual Studio 2013",
             "generator": "Visual Studio 12 2013",
+            "binaryDir": "${sourceDir}/out/build/${presetName}",
             "cacheVariables": {
-                "CMAKE_WARN_VS12":"OFF"
+                "CMAKE_WARN_VS12": "OFF"
             }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "GCC 12.2.0 x86_64-linux-gnu",
+            "configurePreset": "GCC 12.2.0 x86_64-linux-gnu"
+        },
+        {
+            "name": "vs2013",
+            "configurePreset": "vs2013"
         }
     ]
 }
