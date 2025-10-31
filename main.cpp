@@ -33,16 +33,19 @@ public:
         IpV6Field = std::make_shared<ownPcapIo::TypedField<uint32_t>>();
     };
     
-    void setAllContainers(int argc, char *argv[]){
+    bool setAllContainers(int argc, char *argv[]){
         if(argc > 1){
             path = argv[1];
         }
         readPcap.process();
-        parsPcapForPackets.pars();
+        if(!parsPcapForPackets.pars()){
+            return 0;
+        }
         setPayloadData.setMapSizeOfPacketsAndCount();
         setPayloadData.setMapMACPairAndCount();
         setPayloadData.setCountOfIpAndIpV6Packets();
         setPayloadData.setMapSizeOfIPPacketsAndCount();
+        return 1;
     }
 
     void printPayload(){
@@ -126,13 +129,18 @@ int main(int argc, char *argv[])
 #endif
     
     pcapController::Controller controller;
-    controller.setAllContainers(argc, argv);
-    //controller.printPayload();
+    if(!controller.setAllContainers(argc, argv)){
+        std::cerr << "Ошибка чтения файла." << std::endl;
+        return 0;
+    }
+    controller.printPayload();
     controller.printMapOfSizes();
     controller.pringIpMap();
     controller.printMacMap();
     controller.printGeneralData();
     controller.saveIpAndIpV6Packets();
+
+    cin.get();
 
     return 0;
 }

@@ -2,7 +2,7 @@
     "version": 8,
     "configurePresets": [
         {
-            "name": "GCC 12.2.0 x86_64-linux-gnu",
+            "name": "GCC",
             "displayName": "GCC 12.2.0 x86_64-linux-gnu",
             "description": "Using compilers: C = /usr/bin/gcc, CXX = /usr/bin/g++",
             "generator": "Ninja",
@@ -27,8 +27,8 @@
     ],
     "buildPresets": [
         {
-            "name": "GCC 12.2.0 x86_64-linux-gnu",
-            "configurePreset": "GCC 12.2.0 x86_64-linux-gnu"
+            "name": "GCC",
+            "configurePreset": "GCC"
         },
         {
             "name": "vs2013",

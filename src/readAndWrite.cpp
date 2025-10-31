@@ -37,6 +37,7 @@ void ownPcapIo::WritePackets::process(){
 }
 
 void ownPcapIo::ReadPcap::process(){
+    m_pcap.m_buffer.clear();
     std::ifstream ifs(m_path, std::ios::binary);
     std::string newPath;
     while(true){
