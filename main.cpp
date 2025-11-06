@@ -7,7 +7,7 @@ using std::cin;
 
 namespace pcapController{
 
-class Controller{
+class Controller final{
     std::string path;
     ownPcap::Pcap pcap;
     ownPcapIo::WriteConfig config;
@@ -21,6 +21,7 @@ class Controller{
     ownPcapIo::WriteConfigSetter setConfig;
     ownPcap::GetHeaderPcapData getHeaderPcapData;
     ownPcap::ParsPcapForPackets parsPcapForPackets;
+    ownSecurityOrganize::CRC16CCITT crc16ccitt;
 
     std::shared_ptr<ownPcapIo::TypedField<uint16_t>> IpField;
     std::shared_ptr<ownPcapIo::TypedField<uint32_t>> IpV6Field;
@@ -51,6 +52,7 @@ public:
     void printPayload(){
         getPayloadData.printPacketData();
     }
+
     void printMapOfSizes(){
         const auto& packetMap = getPayloadData.getMapSizeOfPacketsAndCount(); 
         std::vector<const std::pair<const size_t, size_t>*> packetVec; 
@@ -72,6 +74,7 @@ public:
         }
         cout << std::endl;
     }
+
     void pringIpMap(){
         const auto& mapIp = getPayloadData.getMapSizeOfIPPacketsAndCount(); 
         cout << std::endl << "Карта размеров ip пакетов: " << std::endl;
@@ -80,6 +83,7 @@ public:
         }
         cout << std::endl;
     }
+
     void printMacMap(){
         const auto& mapMACPair = getPayloadData.getMapMACPairAndCount(); 
         cout << std::endl << "Карта MAC адресов: " << std::endl;
@@ -96,6 +100,7 @@ public:
         }
         cout << std::endl;
     }
+
     void printGeneralData(){
         cout << "Количество пакетов ip: " << getPayloadData.getCountOfIPPackets() << "\tКоличество ipv6 пакетов: " << getPayloadData.getCountOfIPv6Packets() 
              << "\tКоличество остальных пакетов: " << getPayloadData.getCountOfAnotherProtoPackets() << std::endl;
@@ -104,6 +109,7 @@ public:
         cout << "LinkType name: " << getHeaderPcapData.getLinkTypeName() << std::endl;
         cout << std::endl;
     }
+
     void saveIpAndIpV6Packets(){
         std::cout << "Создание файлов..." << std::endl;
         setConfig.setField(IpField);
@@ -117,6 +123,28 @@ public:
             writePackets.process();
         }
         std::cout << "Файлы созданы" << std::endl;
+    }
+
+    void writeHDLCBuffer(){
+        cout << "Создание HDLS файла..." << std::endl;
+        std::vector<uint8_t> buffer;
+        std::vector<uint8_t> packetBuffer;
+        ownPcapIo::WriteVecOfBytes writeVecOfBytes(buffer, "HDLS_Packets");
+        uint16_t crc = 0;
+        for(const auto & data : payload.m_vecOfPackages){
+            for(int i = 0; i < static_cast<int>(data.m_size); ++i){
+                ownSecurityOrganize::HDLC::set(data.m_data[i], packetBuffer);
+                crc16ccitt.set(data.m_data[i]);
+            }
+            crc = crc16ccitt.get();
+            buffer.push_back((crc >> 8) & 0xFF);
+            buffer.push_back(crc & 0xFF);
+            buffer.insert(buffer.end(), std::make_move_iterator(packetBuffer.begin()), std::make_move_iterator(packetBuffer.end()));
+            packetBuffer.clear();
+            crc = 0;
+        }
+        writeVecOfBytes.process();
+        cout << "Файлы созданы." << std::endl;
     }
 };
 
@@ -139,6 +167,7 @@ int main(int argc, char *argv[])
     controller.printMacMap();
     controller.printGeneralData();
     controller.saveIpAndIpV6Packets();
+    controller.writeHDLCBuffer();
 
     cin.get();
 

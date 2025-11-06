@@ -62,7 +62,7 @@ class WriteVecOfBytes : PacketIO{
 public:
     WriteVecOfBytes(std::vector<uint8_t>& buffer, std::string fileName) : m_buffer(buffer), m_fileName(fileName){};
     void process() override;
-}
+};
 
 class ReadPcap : PacketIO{
     ownPcap::Pcap& m_pcap;

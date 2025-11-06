@@ -37,7 +37,7 @@ void ownPcapIo::WritePackets::process(){
 }
 
 void ownPcapIo::WriteVecOfBytes::process(){
-    std::ofstream ofs((m_fileName.c_str() + ".bin"), std::ios::binary | std::ios::trunc);
+    std::ofstream ofs(m_fileName + ".bin", std::ios::binary | std::ios::trunc);
     ofs.write(reinterpret_cast<char*>(m_buffer.data()), m_buffer.size());
     ofs.close();
 }
