@@ -30,9 +30,15 @@ void ownPcapIo::WritePackets::process(){
                 buffer.emplace_back((packet.m_data[i] >> (8 * j)) & 0xFF);
             }
         }
-        ofs.write(reinterpret_cast<char*>(buffer.data()),buffer.size());
+        ofs.write(reinterpret_cast<char*>(buffer.data()), buffer.size());
         buffer.clear();
     }
+    ofs.close();
+}
+
+void ownPcapIo::WriteVecOfBytes::process(){
+    std::ofstream ofs((m_fileName.c_str() + ".bin"), std::ios::binary | std::ios::trunc);
+    ofs.write(reinterpret_cast<char*>(m_buffer.data()), m_buffer.size());
     ofs.close();
 }
 

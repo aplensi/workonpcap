@@ -17,7 +17,7 @@ public:
 };
 }
 
-namespace ownSecurityOrganization{
+namespace ownSecurityOrganize{
     struct CRC{
         virtual ~CRC() = default;
         virtual uint16_t get(const std::vector<uint8_t>& data) = 0; 

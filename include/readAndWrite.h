@@ -56,6 +56,14 @@ public:
     void process() override;
 };
 
+class WriteVecOfBytes : PacketIO{
+    std::vector<uint8_t>& m_buffer;
+    std::string m_fileName;
+public:
+    WriteVecOfBytes(std::vector<uint8_t>& buffer, std::string fileName) : m_buffer(buffer), m_fileName(fileName){};
+    void process() override;
+}
+
 class ReadPcap : PacketIO{
     ownPcap::Pcap& m_pcap;
     const char* m_path;
