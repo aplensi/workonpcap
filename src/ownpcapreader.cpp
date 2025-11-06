@@ -166,33 +166,32 @@ std::string ownConverter::ConvertToHex::convert(const int & numb){
     return hexStr.str();
 }
 
-uint16_t ownSecurityOrganize::CRC16CCITT::get(const std::vector<uint8_t>& data){
-    for (uint8_t byte : data) {
-        m_crc ^= static_cast<uint16_t>(byte) << 8;
-        for (int i = 0; i < 8; ++i){
-            if (m_crc & 0x8000){
-                m_crc = (m_crc << 1) ^ 0x1021;
-            }
-            else{
-                m_crc = (m_crc << 1);
-            }
-        }
-    }
+uint16_t ownSecurityOrganize::CRC16CCITT::get(){
     return m_crc;
 }
 
-void ownSecurityOrganize::HDLC::set(uint8_t* buffer, size_t size, std::vector<uint8_t>& outBuffer){
-    outBuffer.clear();
-    for(int i = 0; i << static_cast<int>(size); ++i){
-        if (buffer[i] == 0x7E) {
-            outBuffer.push_back(0x7D);
-            outBuffer.push_back(0x5E);
-        } else if (buffer[i] == 0x7D) {
-            outBuffer.push_back(0x7D);
-            outBuffer.push_back(0x5D);
-        } else {
-            outBuffer.push_back(buffer[i]);
+void ownSecurityOrganize::CRC16CCITT::set(const uint8_t& byte){
+    m_crc ^= static_cast<uint16_t>(byte) << 8;
+    for (int i = 0; i < 8; ++i){
+        if (m_crc & 0x8000){
+            m_crc = (m_crc << 1) ^ 0x1021;
         }
+        else{
+            m_crc = (m_crc << 1);
+        }
+    }
+}
+
+
+void ownSecurityOrganize::HDLC::set(const uint8_t& byte, std::vector<uint8_t>& outBuffer){
+    if (byte == 0x7E) {
+        outBuffer.push_back(0x7D);
+        outBuffer.push_back(0x5E);
+    } else if (byte == 0x7D) {
+        outBuffer.push_back(0x7D);
+        outBuffer.push_back(0x5D);
+    } else {
+        outBuffer.push_back(byte);
     }
 }
 

@@ -20,18 +20,20 @@ public:
 namespace ownSecurityOrganize{
     struct CRC{
         virtual ~CRC() = default;
-        virtual uint16_t get(const std::vector<uint8_t>& data) = 0; 
+        virtual uint16_t get() = 0; 
+        virtual void set(const uint8_t& byte) = 0; 
     };
 
     class CRC16CCITT : CRC{
     uint16_t m_crc = 0xFFFF;
     public:
-        uint16_t get(const std::vector<uint8_t>& data) override; 
+        uint16_t get() override;
+        void set(const uint8_t& byte) override; 
     };
 
     class HDLC{
     public:
-        static void set(uint8_t* buffer, size_t size, std::vector<uint8_t>& outBuffer);
+        static void set(const uint8_t& byte, std::vector<uint8_t>& outBuffer);
     };
 }
 
