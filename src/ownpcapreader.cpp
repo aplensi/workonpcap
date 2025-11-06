@@ -181,6 +181,21 @@ uint16_t ownSecurityOrganization::CRC16CCITT::get(const std::vector<uint8_t>& da
     return m_crc;
 }
 
+void ownSecurityOrganization::HDLC::set(uint8_t* buffer, size_t size, std::vector<uint8_t>& outBuffer){
+    outBuffer.clear();
+    for(int i = 0; i << static_cast<int>(size); ++i){
+        if (buffer[i] == 0x7E) {
+            outBuffer.push_back(0x7D);
+            outBuffer.push_back(0x5E);
+        } else if (buffer[i] == 0x7D) {
+            outBuffer.push_back(0x7D);
+            outBuffer.push_back(0x5D);
+        } else {
+            outBuffer.push_back(buffer[i]);
+        }
+    }
+}
+
 std::string ownPcap::GetHeaderPcapData::getLinkTypeName() const
 {
     switch (m_pcap.m_globalHeader->m_network) {

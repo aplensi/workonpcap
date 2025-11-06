@@ -28,6 +28,11 @@ namespace ownSecurityOrganization{
     public:
         uint16_t get(const std::vector<uint8_t>& data) override; 
     };
+
+    class HDLC{
+    public:
+        static void set(uint8_t* buffer, size_t size, std::vector<uint8_t>& outBuffer);
+    };
 }
 
 namespace ownPcap{
