@@ -166,6 +166,21 @@ std::string ownConverter::ConvertToHex::convert(const int & numb){
     return hexStr.str();
 }
 
+uint16_t ownSecurityOrganization::CRC16CCITT::get(const std::vector<uint8_t>& data){
+    for (uint8_t byte : data) {
+        m_crc ^= static_cast<uint16_t>(byte) << 8;
+        for (int i = 0; i < 8; ++i){
+            if (m_crc & 0x8000){
+                m_crc = (m_crc << 1) ^ 0x1021;
+            }
+            else{
+                m_crc = (m_crc << 1);
+            }
+        }
+    }
+    return m_crc;
+}
+
 std::string ownPcap::GetHeaderPcapData::getLinkTypeName() const
 {
     switch (m_pcap.m_globalHeader->m_network) {

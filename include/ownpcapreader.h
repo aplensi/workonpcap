@@ -17,6 +17,19 @@ public:
 };
 }
 
+namespace ownSecurityOrganization{
+    struct CRC{
+        virtual ~CRC() = default;
+        virtual uint16_t get(const std::vector<uint8_t>& data) = 0; 
+    };
+
+    class CRC16CCITT : CRC{
+    uint16_t m_crc = 0xFFFF;
+    public:
+        uint16_t get(const std::vector<uint8_t>& data) override; 
+    };
+}
+
 namespace ownPcap{
 #pragma pack(push, 1)
 struct PcapGlobalHeader {
