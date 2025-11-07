@@ -182,6 +182,10 @@ void ownSecurityOrganize::CRC16CCITT::set(const uint8_t& byte){
     }
 }
 
+void ownSecurityOrganize::CRC16CCITT::null(){
+    m_crc = 0;
+}
+
 
 void ownSecurityOrganize::HDLC::set(const uint8_t& byte, std::vector<uint8_t>& outBuffer){
     if (byte == 0x7E) {

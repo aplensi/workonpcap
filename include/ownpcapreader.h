@@ -29,6 +29,7 @@ namespace ownSecurityOrganize{
     public:
         uint16_t get() override;
         void set(const uint8_t& byte) override; 
+        void null();
     };
 
     class HDLC{

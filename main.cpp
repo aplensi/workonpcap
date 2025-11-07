@@ -128,20 +128,19 @@ public:
     void writeHDLCBuffer(){
         cout << "Создание HDLS файла..." << std::endl;
         std::vector<uint8_t> buffer;
-        std::vector<uint8_t> packetBuffer;
         ownPcapIo::WriteVecOfBytes writeVecOfBytes(buffer, "HDLS_Packets");
         uint16_t crc = 0;
         for(const auto & data : payload.m_vecOfPackages){
-            for(int i = 0; i < static_cast<int>(data.m_size); ++i){
-                ownSecurityOrganize::HDLC::set(data.m_data[i], packetBuffer);
+            buffer.push_back(0x7E);
+            for (int i = 0; i < static_cast<int>(data.m_size); ++i) {
                 crc16ccitt.set(data.m_data[i]);
+                ownSecurityOrganize::HDLC::set(data.m_data[i], buffer);
             }
-            crc = crc16ccitt.get();
-            buffer.push_back((crc >> 8) & 0xFF);
-            buffer.push_back(crc & 0xFF);
-            buffer.insert(buffer.end(), std::make_move_iterator(packetBuffer.begin()), std::make_move_iterator(packetBuffer.end()));
-            packetBuffer.clear();
-            crc = 0;
+            uint16_t crc = crc16ccitt.get();
+            ownSecurityOrganize::HDLC::set(crc & 0xFF, buffer);
+            ownSecurityOrganize::HDLC::set((crc >> 8) & 0xFF, buffer);
+            buffer.push_back(0x7E);
+            crc16ccitt.null();
         }
         writeVecOfBytes.process();
         cout << "Файлы созданы." << std::endl;
